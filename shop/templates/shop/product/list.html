@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if category %}{{ category.name }}{% else %}CodeAlpha Store{% endif %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .navbar-brand { font-weight: 800; letter-spacing: 0.5px; }
+        .category-sidebar { border: none; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .category-link { transition: all 0.2s ease; border-radius: 6px; color: #495057; }
+        .category-link:hover, .category-link.active { background-color: #0d6efd; color: white !important; }
+        .product-card { border: none; border-radius: 12px; overflow: hidden; transition: transform 0.3s ease, box-shadow 0.3s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.05); height: 100%; display: flex; flex-direction: column; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+        .img-container { height: 220px; background: #fff; display: flex; align-items: center; justify-content: center; padding: 15px; }
+        .product-img { max-height: 100%; max-width: 100%; object-fit: contain; }
+        .price-tag { font-size: 1.25rem; font-weight: 700; color: #198754; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
+        <div class="container">
+            <a class="navbar-brand text-primary" href="{% url 'shop:product_list' %}">CodeAlpha<span class="text-white">Store</span></a>
+            <div class="ms-auto d-flex align-items-center gap-3">
+                {% if request.user.is_authenticated %}
+                    <span class="text-light me-1 small">Hello, <strong class="text-success">{{ request.user.username }}</strong></span>
+                    <form action="{% url 'logout' %}" method="post" class="m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-sm btn-outline-light">Login</a>
+                {% endif %}
+                
+                <a href="{% url 'cart:cart_detail' %}" class="btn btn-primary position-relative px-3 btn-sm">
+                    Cart
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                        {{ cart|length }}
+                    </span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="row g-4">
+            <div class="col-lg-3">
+                <div class="card category-sidebar p-3 sticky-lg-top" style="top: 85px; z-index: 10;">
+                    <h5 class="fw-bold mb-3 px-2">Categories</h5>
+                    <div class="list-group list-group-flush">
+                        <a href="{% url 'shop:product_list' %}" class="list-group-item list-group-item-action category-link {% if not category %}active{% endif %} border-0 py-2.5 px-3">All Products</a>
+                        {% for c in categories %}
+                            <a href="{{ c.get_absolute_url }}" class="list-group-item list-group-item-action category-link {% if category.slug == c.slug %}active{% endif %} border-0 py-2.5 px-3">{{ c.name }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-9">
+                <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+                    {% for product in products %}
+                        <div class="col">
+                            <div class="card product-card">
+                                <div class="img-container">
+                                    {% if product.image %}
+                                        <img src="{{ product.image.url }}" class="product-img" alt="{{ product.name }}">
+                                    {% else %}
+                                        <img src="https://via.placeholder.com/200" class="product-img" alt="No Image Available">
+                                    {% endif %}
+                                </div>
+                                <div class="card-body p-4 d-flex flex-column justify-content-between flex-grow-1">
+                                    <div>
+                                        <h6 class="text-muted text-uppercase mb-1 small" style="font-size: 0.75rem; letter-spacing: 0.5px;">{{ product.category.name }}</h6>
+                                        <h5 class="card-title fw-bold text-dark text-truncate mb-2" title="{{ product.name }}">{{ product.name }}</h5>
+                                    </div>
+                                    <div class="mt-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <span class="price-tag">${{ product.price }}</span>
+                                        </div>
+                                        <a href="{% url 'shop:product_detail' product.id product.slug %}" class="btn btn-outline-primary w-100 fw-bold rounded-3 py-2 btn-sm">View Details</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="col-12 text-center my-5 py-5">
+                            <h4 class="text-muted">No products available at the moment.</h4>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

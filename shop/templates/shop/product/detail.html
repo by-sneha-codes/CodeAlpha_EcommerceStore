@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product.name }} | CodeAlpha Store</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .navbar-brand { font-weight: 800; letter-spacing: 0.5px; }
+        .detail-card { border: none; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); background: white; overflow: hidden; }
+        .img-display-container { background: #fff; display: flex; align-items: center; justify-content: center; padding: 30px; min-height: 400px; }
+        .product-large-img { max-height: 400px; max-width: 100%; object-fit: contain; }
+        .price-large { font-size: 2rem; font-weight: 800; color: #198754; }
+        .badge-category { font-size: 0.75rem; letter-spacing: 1px; font-weight: 700; background-color: #e9ecef; color: #495057; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
+        <div class="container">
+            <a class="navbar-brand text-primary" href="{% url 'shop:product_list' %}">CodeAlpha<span class="text-white">Store</span></a>
+            <div class="ms-auto d-flex align-items-center gap-3">
+                {% if request.user.is_authenticated %}
+                    <span class="text-light me-1 small">Hello, <strong class="text-success">{{ request.user.username }}</strong></span>
+                    <form action="{% url 'logout' %}" method="post" class="m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-sm btn-outline-light">Login</a>
+                {% endif %}
+                
+                <a href="{% url 'cart:cart_detail' %}" class="btn btn-primary position-relative px-3 btn-sm">
+                    Cart
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                        {{ cart|length }}
+                    </span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="card detail-card p-4 p-lg-5">
+            <div class="row g-5 align-items-center">
+                
+                <div class="col-md-6">
+                    <div class="img-display-container rounded-3 border">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" class="product-large-img" alt="{{ product.name }}">
+                        {% else %}
+                            <img src="https://via.placeholder.com/400" class="product-large-img" alt="No Image Available">
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <span class="badge badge-category text-uppercase px-3 py-2 rounded-pill mb-3">{{ product.category.name }}</span>
+                    <h1 class="fw-bold text-dark mb-2" style="font-size: 2.25rem;">{{ product.name }}</h1>
+                    <div class="price-large mb-4">${{ product.price }}</div>
+                    
+                    <h5 class="fw-bold text-secondary mb-2">Product Description</h5>
+                    <p class="text-muted leading-relaxed mb-4" style="font-size: 1.05rem;">{{ product.description }}</p>
+                    
+                    <hr class="my-4">
+
+                    <div class="d-flex flex-column flex-sm-row gap-3">
+                        <form action="{% url 'cart:cart_add' product.id %}" method="post" class="flex-grow-2 m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success btn-lg px-5 w-100 fw-bold rounded-3 py-3 fs-6 shadow-sm">
+                                Add to Shopping Cart
+                            </button>
+                        </form>
+                        <a href="{% url 'shop:product_list' %}" class="btn btn-outline-secondary btn-lg px-4 fw-bold rounded-3 py-3 fs-6">
+                            Back to Store
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
