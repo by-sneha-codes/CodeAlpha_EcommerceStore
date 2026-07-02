@@ -3,77 +3,121 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ product.name }} | CodeAlpha Store</title>
+    <title>{{ product.name }} | ALPHA RETAIL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    
     <style>
-        body { background-color: #f8f9fa; }
-        .navbar-brand { font-weight: 800; letter-spacing: 0.5px; }
-        .detail-card { border: none; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); background: white; overflow: hidden; }
-        .img-display-container { background: #fff; display: flex; align-items: center; justify-content: center; padding: 30px; min-height: 400px; }
-        .product-large-img { max-height: 400px; max-width: 100%; object-fit: contain; }
-        .price-large { font-size: 2rem; font-weight: 800; color: #198754; }
-        .badge-category { font-size: 0.75rem; letter-spacing: 1px; font-weight: 700; background-color: #e9ecef; color: #495057; }
+        body { font-family: 'Inter', sans-serif; background-color: #fcfcfd; color: #1e293b; }
+        
+        /* Premium Utility Top Bar */
+        .utility-bar { background-color: #0f172a; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.5px; }
+        
+        /* Modern Main Header */
+        .main-header { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid #e2e8f0; }
+        .navbar-brand { font-weight: 800; font-size: 1.5rem; letter-spacing: -0.5px; }
+        
+        /* Detail Presentation Deck */
+        .detail-card { border: 1px solid #e2e8f0; border-radius: 24px; box-shadow: 0 10px 30px -5px rgba(0,0,0,0.03); background: white; overflow: hidden; }
+        .img-display-container { background: #fff; display: flex; align-items: center; justify-content: center; padding: 40px; min-height: 450px; border-radius: 16px; }
+        .product-large-img { max-height: 420px; max-width: 100%; object-fit: contain; transition: transform 0.3s ease; }
+        .img-display-container:hover .product-large-img { transform: scale(1.02); }
+        
+        .price-large { font-size: 2.25rem; font-weight: 800; color: #0f172a; letter-spacing: -1px; }
+        .badge-category { font-size: 0.75rem; letter-spacing: 1px; font-weight: 700; background-color: #f1f5f9; color: #4f46e5; }
+        
+        /* Button overrides */
+        .btn-premium-action { background-color: #4f46e5; border-color: #4f46e5; font-weight: 600; border-radius: 12px; transition: all 0.2s; }
+        .btn-premium-action:hover { background-color: #4338ca; border-color: #4338ca; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2); }
+        .btn-outline-custom { border: 1px solid #e2e8f0; color: #475569; font-weight: 600; border-radius: 12px; }
+        .btn-outline-custom:hover { background-color: #f8fafc; color: #0f172a; }
     </style>
 </head>
 <body>
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
-        <div class="container">
-            <a class="navbar-brand text-primary" href="{% url 'shop:product_list' %}">CodeAlpha<span class="text-white">Store</span></a>
-            <div class="ms-auto d-flex align-items-center gap-3">
-                {% if request.user.is_authenticated %}
-                    <span class="text-light me-1 small">Hello, <strong class="text-success">{{ request.user.username }}</strong></span>
-                    <form action="{% url 'logout' %}" method="post" class="m-0">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-sm btn-outline-danger">Logout</button>
-                    </form>
-                {% else %}
-                    <a href="{% url 'login' %}" class="btn btn-sm btn-outline-light">Login</a>
-                {% endif %}
-                
-                <a href="{% url 'cart:cart_detail' %}" class="btn btn-primary position-relative px-3 btn-sm">
-                    Cart
-                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                        {{ cart|length }}
-                    </span>
-                </a>
-            </div>
-        </div>
-    </nav>
+    <!-- 1. Utility Global Notification bar -->
+    <div class="utility-bar text-white text-center py-2 px-3">
+        <span>⚡ GRAND MID-YEAR DEALS: FREE EXPRESS SHIPPING ON ALL ENTRIES OVER $150!</span>
+    </div>
 
-    <div class="container my-5">
+    <!-- 2. Modern Main Header -->
+    <header class="main-header sticky-top shadow-sm">
+        <nav class="navbar navbar-expand-lg navbar-light py-3">
+            <div class="container">
+                <a class="navbar-brand text-dark" href="{% url 'shop:product_list' %}">
+                    <i class="bi bi-bag-heart-fill me-2" style="color: #4f46e5;"></i>ALPHA<span class="text-secondary font-weight-light">RETAIL</span>
+                </a>
+                
+                <div class="ms-auto d-flex align-items-center gap-4">
+                    {% if request.user.is_authenticated %}
+                        <div class="dropdown">
+                            <a class="text-dark text-decoration-none dropdown-toggle fw-semibold" href="#" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle me-1 text-primary"></i>{{ request.user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end border-0 shadow mt-2 p-2 rounded-3">
+                                <li>
+                                    <form action="{% url 'logout' %}" method="post" class="m-0">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item text-danger fw-medium rounded-2">Logout Account</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="text-dark text-decoration-none fw-semibold"><i class="bi bi-box-arrow-in-right me-1.5"></i>Sign In</a>
+                    {% endif %}
+                    
+                    <a href="{% url 'cart:cart_detail' %}" class="btn btn-dark rounded-pill px-4 py-2 d-flex align-items-center gap-2 shadow-sm position-relative">
+                        <i class="bi bi-cart3"></i>
+                        <span class="fw-bold small">Cart</span>
+                        <span class="badge bg-danger rounded-circle ms-1 px-1.5 py-1" style="font-size: 0.7rem;">{{ cart|length }}</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- 3. Detailed View Workspace -->
+    <div class="container my-5 py-2">
         <div class="card detail-card p-4 p-lg-5">
             <div class="row g-5 align-items-center">
                 
-                <div class="col-md-6">
-                    <div class="img-display-container rounded-3 border">
+                <!-- Left Column: Media Presentation Box -->
+                <div class="col-lg-6">
+                    <div class="img-display-container border">
                         {% if product.image %}
                             <img src="{{ product.image.url }}" class="product-large-img" alt="{{ product.name }}">
                         {% else %}
-                            <img src="https://via.placeholder.com/400" class="product-large-img" alt="No Image Available">
+                            <img src="https://via.placeholder.com/450" class="product-large-img" alt="No Image Available">
                         {% endif %}
                     </div>
                 </div>
 
-                <div class="col-md-6">
-                    <span class="badge badge-category text-uppercase px-3 py-2 rounded-pill mb-3">{{ product.category.name }}</span>
-                    <h1 class="fw-bold text-dark mb-2" style="font-size: 2.25rem;">{{ product.name }}</h1>
-                    <div class="price-large mb-4">${{ product.price }}</div>
+                <!-- Right Column: Information Framework & Actions -->
+                <div class="col-lg-6">
+                    <span class="badge badge-category text-uppercase px-3 py-2 rounded-pill mb-3 shadow-sm">{{ product.category.name }}</span>
+                    <h1 class="fw-bold text-dark mb-2" style="font-size: 2.5rem; letter-spacing: -0.5px; line-height: 1.2;">{{ product.name }}</h1>
                     
-                    <h5 class="fw-bold text-secondary mb-2">Product Description</h5>
-                    <p class="text-muted leading-relaxed mb-4" style="font-size: 1.05rem;">{{ product.description }}</p>
+                    <div class="price-large mb-4">₹{{ product.price }}</div>
                     
-                    <hr class="my-4">
+                    <div class="mb-4">
+                        <h6 class="text-uppercase text-muted fw-bold mb-2 tracking-wider" style="font-size: 0.75rem; letter-spacing: 0.5px;">Product Description</h6>
+                        <p class="text-muted leading-relaxed" style="font-size: 1.05rem; line-height: 1.6;">{{ product.description }}</p>
+                    </div>
+                    
+                    <hr class="my-4" style="color: #e2e8f0;">
 
+                    <!-- Interaction Actions Group -->
                     <div class="d-flex flex-column flex-sm-row gap-3">
-                        <form action="{% url 'cart:cart_add' product.id %}" method="post" class="flex-grow-2 m-0">
+                        <form action="{% url 'cart:cart_add' product.id %}" method="post" class="flex-grow-1 m-0">
                             {% csrf_token %}
-                            <button type="submit" class="btn btn-success btn-lg px-5 w-100 fw-bold rounded-3 py-3 fs-6 shadow-sm">
-                                Add to Shopping Cart
+                            <button type="submit" class="btn btn-primary btn-lg btn-premium-action px-5 w-100 py-3 fs-6 shadow-sm">
+                                <i class="bi bi-bag-plus me-2"></i>Add to Shopping Cart
                             </button>
                         </form>
-                        <a href="{% url 'shop:product_list' %}" class="btn btn-outline-secondary btn-lg px-4 fw-bold rounded-3 py-3 fs-6">
-                            Back to Store
+                        <a href="{% url 'shop:product_list' %}" class="btn btn-outline-custom btn-lg px-4 py-3 fs-6 d-flex align-items-center justify-content-center gap-2">
+                            <i class="bi bi-arrow-left"></i>Back to Store
                         </a>
                     </div>
                 </div>
@@ -82,6 +126,7 @@
         </div>
     </div>
 
+    <!-- Bootstrap 5 Bundle JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

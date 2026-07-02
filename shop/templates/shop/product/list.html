@@ -3,94 +3,195 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% if category %}{{ category.name }}{% else %}CodeAlpha Store{% endif %}</title>
+    <title>CodeAlpha Luxury Storefront</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    
     <style>
-        body { background-color: #f8f9fa; }
-        .navbar-brand { font-weight: 800; letter-spacing: 0.5px; }
-        .category-sidebar { border: none; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
-        .category-link { transition: all 0.2s ease; border-radius: 6px; color: #495057; }
-        .category-link:hover, .category-link.active { background-color: #0d6efd; color: white !important; }
-        .product-card { border: none; border-radius: 12px; overflow: hidden; transition: transform 0.3s ease, box-shadow 0.3s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.05); height: 100%; display: flex; flex-direction: column; }
-        .product-card:hover { transform: translateY(-5px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
-        .img-container { height: 220px; background: #fff; display: flex; align-items: center; justify-content: center; padding: 15px; }
-        .product-img { max-height: 100%; max-width: 100%; object-fit: contain; }
-        .price-tag { font-size: 1.25rem; font-weight: 700; color: #198754; }
+        body { font-family: 'Inter', sans-serif; background-color: #fcfcfd; color: #1e293b; }
+        
+        /* Premium Utility Top Bar */
+        .utility-bar { background-color: #0f172a; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.5px; }
+        
+        /* Modern Main Header */
+        .main-header { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid #e2e8f0; }
+        .navbar-brand { font-weight: 800; font-size: 1.5rem; letter-spacing: -0.5px; }
+        
+        /* Promotional Hero Banner Section */
+        .hero-banner { 
+            background: linear-gradient(135deg, #1e1b4b 0%, #311042 100%); 
+            border-radius: 24px; 
+            overflow: hidden; 
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .hero-circle {
+            position: absolute; position: absolute; width: 400px; height: 400px; 
+            background: radial-gradient(circle, rgba(99,102,241,0.15) 0%, rgba(0,0,0,0) 70%); 
+            top: -100px; right: -50px; border-radius: 50%;
+        }
+
+        /* Category Menu Side-Deck */
+        .sidebar-menu { border: 1px solid #e2e8f0; border-radius: 16px; background: white; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); }
+        .nav-pill-link { color: #475569; font-weight: 500; border-radius: 10px; transition: all 0.2s ease; border: 1px solid transparent; }
+        .nav-pill-link:hover { background-color: #f1f5f9; color: #0f172a; }
+        .nav-pill-link.active { background-color: #4f46e5 !important; color: white !important; font-weight: 600; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25); }
+
+        /* Professional Product Dynamic Cards */
+        .premium-card { 
+            border: 1px solid #e2e8f0; border-radius: 16px; background: white;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); height: 100%; 
+            display: flex; flex-direction: column; overflow: hidden; position: relative;
+        }
+        .premium-card:hover { transform: translateY(-6px); border-color: #cbd5e1; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.05), 0 10px 10px -5px rgba(0,0,0,0.02); }
+        
+        .card-badge { position: absolute; top: 12px; left: 12px; z-index: 5; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.5px; border-radius: 6px; padding: 4px 10px; }
+        .wishlist-icon { position: absolute; top: 12px; right: 12px; z-index: 5; background: white; border-radius: 50%; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 6px rgba(0,0,0,0.05); color: #94a3b8; transition: all 0.2s; cursor: pointer; }
+        .wishlist-icon:hover { color: #ef4444; transform: scale(1.1); }
+
+        .image-wrapper { height: 240px; background: #fff; padding: 20px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid #f1f5f9; }
+        .responsive-product-img { max-height: 100%; max-width: 100%; object-fit: contain; transition: transform 0.4s ease; }
+        .premium-card:hover .responsive-product-img { transform: scale(1.04); }
+
+        .price-text { font-size: 1.3rem; font-weight: 800; color: #0f172a; }
+        .btn-action-view { background-color: #f8fafc; border: 1px solid #e2e8f0; color: #334155; font-weight: 600; border-radius: 10px; transition: all 0.2s; }
+        .premium-card:hover .btn-action-view { background-color: #4f46e5; border-color: #4f46e5; color: white; }
     </style>
 </head>
 <body>
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
-        <div class="container">
-            <a class="navbar-brand text-primary" href="{% url 'shop:product_list' %}">CodeAlpha<span class="text-white">Store</span></a>
-            <div class="ms-auto d-flex align-items-center gap-3">
-                {% if request.user.is_authenticated %}
-                    <span class="text-light me-1 small">Hello, <strong class="text-success">{{ request.user.username }}</strong></span>
-                    <form action="{% url 'logout' %}" method="post" class="m-0">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-sm btn-outline-danger">Logout</button>
-                    </form>
-                {% else %}
-                    <a href="{% url 'login' %}" class="btn btn-sm btn-outline-light">Login</a>
-                {% endif %}
-                
-                <a href="{% url 'cart:cart_detail' %}" class="btn btn-primary position-relative px-3 btn-sm">
-                    Cart
-                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                        {{ cart|length }}
-                    </span>
+    <div class="utility-bar text-white text-center py-2 px-3">
+        <span>⚡ GRAND MID-YEAR DEALS: FREE EXPRESS SHIPPING ON ALL ENTRIES OVER $150!</span>
+    </div>
+
+    <header class="main-header sticky-top shadow-sm">
+        <nav class="navbar navbar-expand-lg navbar-light py-3">
+            <div class="container">
+                <a class="navbar-brand text-dark" href="{% url 'shop:product_list' %}">
+                    <i class="bi bi-bag-heart-fill text-indigo me-2" style="color: #4f46e5;"></i>ALPHA<span class="text-secondary font-weight-light">RETAIL</span>
                 </a>
+                
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#searchNavbar">
+                    <i class="bi bi-list fs-2"></i>
+                </button>
+
+                <div class="collapse navbar-collapse" id="searchNavbar">
+                    <div class="mx-auto my-3 my-lg-0 w-50">
+                        <div class="input-group bg-light rounded-pill border px-2 py-1">
+                            <span class="input-group-text bg-transparent border-0 text-muted"><i class="bi bi-search"></i></span>
+                            <input type="text" class="form-control bg-transparent border-0 shadow-none text-sm" placeholder="Search catalog for brands, collections, items...">
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-4 justify-content-end">
+                        {% if request.user.is_authenticated %}
+                            <div class="dropdown">
+                                <a class="text-dark text-decoration-none dropdown-toggle fw-semibold" href="#" data-bs-toggle="dropdown">
+                                    <i class="bi bi-person-circle me-1 text-primary"></i>{{ request.user.username }}
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end border-0 shadow mt-2 p-2 rounded-3">
+                                    <li>
+                                        <form action="{% url 'logout' %}" method="post" class="m-0">
+                                            {% csrf_token %}
+                                            <button type="submit" class="dropdown-item text-danger fw-medium rounded-2">Logout Account</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        {% else %}
+                            <a href="{% url 'login' %}" class="text-dark text-decoration-none fw-semibold"><i class="bi bi-box-arrow-in-right me-1.5"></i>Sign In</a>
+                        {% endif %}
+                        
+                        <a href="{% url 'cart:cart_detail' %}" class="btn btn-dark rounded-pill px-4 py-2 d-flex align-items-center gap-2 shadow-sm position-relative">
+                            <i class="bi bi-cart3"></i>
+                            <span class="fw-bold small">Cart</span>
+                            <span class="badge bg-danger rounded-circle ms-1 px-1.5 py-1" style="font-size: 0.7rem;">{{ cart|length }}</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container my-4">
+        <div class="hero-banner text-white p-5 p-lg-5 d-flex align-items-center">
+            <div class="hero-circle"></div>
+            <div class="py-3 col-lg-7 position-relative" style="z-index: 2;">
+                <span class="badge bg-warning text-dark fw-bold mb-3 px-3 py-2 text-uppercase rounded-pill">New Summer Drop</span>
+                <h1 class="display-4 fw-extrabold mb-3 text-white" style="font-weight: 800; letter-spacing: -1px;">Elevate Your Lifestyle with Elite Tech & Cosmetics</h1>
+                <p class="fs-5 text-indigo-200 text-white-50 mb-4">Discover unparalleled precision and aesthetic excellence curated perfectly for you.</p>
+                <a href="#catalog-grid" class="btn btn-light btn-lg rounded-pill px-4 py-2.5 fw-bold text-dark fs-6 shadow">Explore Collection</a>
             </div>
         </div>
-    </nav>
+    </div>
 
-    <div class="container my-5">
+    <div class="container my-5" id="catalog-grid">
         <div class="row g-4">
+            
             <div class="col-lg-3">
-                <div class="card category-sidebar p-3 sticky-lg-top" style="top: 85px; z-index: 10;">
-                    <h5 class="fw-bold mb-3 px-2">Categories</h5>
-                    <div class="list-group list-group-flush">
-                        <a href="{% url 'shop:product_list' %}" class="list-group-item list-group-item-action category-link {% if not category %}active{% endif %} border-0 py-2.5 px-3">All Products</a>
+                <div class="card sidebar-menu p-3 sticky-lg-top" style="top: 110px; z-index: 10;">
+                    <h6 class="text-uppercase text-muted fw-bold mb-3 px-2 tracking-wider" style="font-size: 0.75rem; letter-spacing: 1px;">Departments</h6>
+                    <div class="nav flex-column nav-pills gap-1">
+                        <a href="{% url 'shop:product_list' %}" class="nav-link nav-pill-link py-2.5 px-3 {% if not category %}active{% endif %}">
+                            <i class="bi bi-grid-fill me-2"></i>All Collections
+                        </a>
                         {% for c in categories %}
-                            <a href="{{ c.get_absolute_url }}" class="list-group-item list-group-item-action category-link {% if category.slug == c.slug %}active{% endif %} border-0 py-2.5 px-3">{{ c.name }}</a>
+                            <a href="{{ c.get_absolute_url }}" class="nav-link nav-pill-link py-2.5 px-3 {% if category.slug == c.slug %}active{% endif %}">
+                                <i class="bi bi-tag-fill me-2"></i>{{ c.name }}
+                            </a>
                         {% endfor %}
                     </div>
                 </div>
             </div>
 
             <div class="col-lg-9">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <p class="text-muted mb-0 fw-medium">Showing <span class="text-dark fw-bold">{{ products|length }}</span> curated items</p>
+                </div>
+
                 <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
                     {% for product in products %}
                         <div class="col">
-                            <div class="card product-card">
-                                <div class="img-container">
+                            <div class="card premium-card">
+                                {% if forloop.first %}
+                                    <span class="card-badge bg-danger text-white text-uppercase">Trending</span>
+                                {% else %}
+                                    <span class="card-badge bg-dark text-white text-uppercase">Premium</span>
+                                {% endif %}
+                                <div class="wishlist-icon"><i class="bi bi-heart"></i></div>
+
+                                <div class="image-wrapper">
                                     {% if product.image %}
-                                        <img src="{{ product.image.url }}" class="product-img" alt="{{ product.name }}">
+                                        <img src="{{ product.image.url }}" class="responsive-product-img" alt="{{ product.name }}">
                                     {% else %}
-                                        <img src="https://via.placeholder.com/200" class="product-img" alt="No Image Available">
+                                        <img src="https://via.placeholder.com/260" class="responsive-product-img" alt="No Image Available">
                                     {% endif %}
                                 </div>
+                                
                                 <div class="card-body p-4 d-flex flex-column justify-content-between flex-grow-1">
                                     <div>
-                                        <h6 class="text-muted text-uppercase mb-1 small" style="font-size: 0.75rem; letter-spacing: 0.5px;">{{ product.category.name }}</h6>
-                                        <h5 class="card-title fw-bold text-dark text-truncate mb-2" title="{{ product.name }}">{{ product.name }}</h5>
+                                        <span class="text-primary text-uppercase fw-bold mb-1 d-block" style="font-size: 0.7rem; letter-spacing: 1px;">{{ product.category.name }}</span>
+                                        <h5 class="card-title fw-semibold text-dark text-truncate-2 mb-3" style="font-size: 1.05rem; line-height: 1.4; font-weight: 600;" title="{{ product.name }}">{{ product.name }}</h5>
                                     </div>
-                                    <div class="mt-3">
+                                    <div class="mt-2">
                                         <div class="d-flex justify-content-between align-items-center mb-3">
-                                            <span class="price-tag">${{ product.price }}</span>
+                                            <span class="price-text">₹{{ product.price }}</span>
                                         </div>
-                                        <a href="{% url 'shop:product_detail' product.id product.slug %}" class="btn btn-outline-primary w-100 fw-bold rounded-3 py-2 btn-sm">View Details</a>
+                                        <a href="{% url 'shop:product_detail' product.id product.slug %}" class="btn btn-action-view w-100 py-2.5 text-center fs-6">View Details</a>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     {% empty %}
                         <div class="col-12 text-center my-5 py-5">
-                            <h4 class="text-muted">No products available at the moment.</h4>
+                            <i class="bi bi-box-seam display-1 text-muted mb-3 d-block"></i>
+                            <h4 class="text-muted fw-bold">No products matching this selection yet.</h4>
                         </div>
                     {% endfor %}
                 </div>
             </div>
+
         </div>
     </div>
 
